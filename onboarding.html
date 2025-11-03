@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome - Accountability Tracker</title>
+  <link rel="stylesheet" href="onboarding.css">
+</head>
+<body>
+  <div class="container">
+    <div class="onboarding-wrapper">
+      <!-- Step 1: Welcome -->
+      <div class="step active" id="step1">
+        <div class="step-content">
+          <div class="icon">👋</div>
+          <h1>Welcome to Accountability Tracker!</h1>
+          <p class="subtitle">Take control of your Gmail and LinkedIn usage with financial accountability</p>
+
+          <div class="features">
+            <div class="feature">
+              <span class="feature-icon">📊</span>
+              <div class="feature-text">
+                <h3>Track Your Visits</h3>
+                <p>Automatically count each time you open Gmail or LinkedIn</p>
+              </div>
+            </div>
+
+            <div class="feature">
+              <span class="feature-icon">💰</span>
+              <div class="feature-text">
+                <h3>Financial Accountability</h3>
+                <p>Set a daily limit and penalty amount for excess visits</p>
+              </div>
+            </div>
+
+            <div class="feature">
+              <span class="feature-icon">👥</span>
+              <div class="feature-text">
+                <h3>Partner Notifications</h3>
+                <p>Automatically notify your accountability partner when you go over limit</p>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" onclick="nextStep(2)">Get Started →</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Configure Limits -->
+      <div class="step" id="step2">
+        <div class="step-content">
+          <div class="icon">⚙️</div>
+          <h1>Configure Your Limits</h1>
+          <p class="subtitle">Set your daily threshold and penalty amount</p>
+
+          <form class="onboarding-form">
+            <div class="form-group">
+              <label for="ob-threshold">Daily Visit Threshold</label>
+              <input type="number" id="ob-threshold" value="2" min="0" max="50">
+              <small>Number of free visits allowed per day</small>
+            </div>
+
+            <div class="form-group">
+              <label for="ob-penalty">Penalty Amount per Excess Visit</label>
+              <div class="input-group">
+                <input type="number" id="ob-penalty" value="50" min="1" max="1000">
+                <select id="ob-currency">
+                  <option value="PLN" selected>PLN</option>
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="GBP">GBP</option>
+                </select>
+              </div>
+              <small>Amount you'll owe for each visit beyond the threshold</small>
+            </div>
+
+            <div class="example-box">
+              <strong>Example:</strong> With threshold = 2 and penalty = 50 PLN:
+              <ul>
+                <li>Visits 1-2: Free ✅</li>
+                <li>Visit 3: Owe 50 PLN 💸</li>
+                <li>Visit 4: Owe 100 PLN 💸💸</li>
+                <li>Visit 5: Owe 150 PLN 💸💸💸</li>
+              </ul>
+            </div>
+          </form>
+
+          <div class="button-group">
+            <button class="btn btn-secondary" onclick="prevStep(1)">← Back</button>
+            <button class="btn btn-primary" onclick="nextStep(3)">Continue →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Accountability Partner -->
+      <div class="step" id="step3">
+        <div class="step-content">
+          <div class="icon">👥</div>
+          <h1>Set Up Accountability Partner</h1>
+          <p class="subtitle">Choose how to notify your accountability partner</p>
+
+          <form class="onboarding-form">
+            <div class="form-group">
+              <label for="ob-partner-name">Partner Name</label>
+              <input type="text" id="ob-partner-name" placeholder="e.g., John Doe">
+              <small>Who will keep you accountable?</small>
+            </div>
+
+            <div class="form-group">
+              <label for="ob-notification-method">Notification Method</label>
+              <select id="ob-notification-method">
+                <option value="webhook">Webhook (Slack, Discord, etc.)</option>
+                <option value="email">Email (Coming soon)</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="ob-webhook-group">
+              <label for="ob-webhook-url">Webhook URL</label>
+              <input type="url" id="ob-webhook-url" placeholder="https://hooks.slack.com/...">
+              <small>
+                <a href="#" id="ob-webhook-help">How do I get a webhook URL?</a>
+              </small>
+            </div>
+
+            <div class="info-box">
+              ℹ️ <strong>Note:</strong> You can skip this step and configure it later in settings.
+              However, notifications won't work until you set up a webhook.
+            </div>
+          </form>
+
+          <div class="button-group">
+            <button class="btn btn-secondary" onclick="prevStep(2)">← Back</button>
+            <button class="btn btn-primary" onclick="nextStep(4)">Continue →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Complete -->
+      <div class="step" id="step4">
+        <div class="step-content">
+          <div class="icon">🎉</div>
+          <h1>You're All Set!</h1>
+          <p class="subtitle">Your accountability tracker is ready to go</p>
+
+          <div class="summary-box">
+            <h3>Your Configuration:</h3>
+            <div class="summary-item">
+              <span>Daily Threshold:</span>
+              <strong id="summary-threshold">2 visits</strong>
+            </div>
+            <div class="summary-item">
+              <span>Penalty Amount:</span>
+              <strong id="summary-penalty">50 PLN</strong>
+            </div>
+            <div class="summary-item">
+              <span>Accountability Partner:</span>
+              <strong id="summary-partner">Not set</strong>
+            </div>
+            <div class="summary-item">
+              <span>Notifications:</span>
+              <strong id="summary-notifications">Not configured</strong>
+            </div>
+          </div>
+
+          <div class="next-steps">
+            <h3>Next Steps:</h3>
+            <ul>
+              <li>📌 Pin the extension to your toolbar for easy access</li>
+              <li>🔔 Check notifications are enabled in Chrome settings</li>
+              <li>📧 Test your webhook to ensure notifications work</li>
+              <li>💪 Start building better habits today!</li>
+            </ul>
+          </div>
+
+          <button class="btn btn-primary btn-large" onclick="completeOnboarding()">
+            Start Tracking! 🚀
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Indicator -->
+      <div class="progress-indicator">
+        <div class="progress-step active" data-step="1">1</div>
+        <div class="progress-line"></div>
+        <div class="progress-step" data-step="2">2</div>
+        <div class="progress-line"></div>
+        <div class="progress-step" data-step="3">3</div>
+        <div class="progress-line"></div>
+        <div class="progress-step" data-step="4">4</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Webhook Help Modal -->
+  <div id="webhookModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Getting a Webhook URL</h2>
+
+      <div class="webhook-guide">
+        <h3>Slack</h3>
+        <ol>
+          <li>Go to <a href="https://api.slack.com/messaging/webhooks" target="_blank">Slack Incoming Webhooks</a></li>
+          <li>Click "Create your Slack app"</li>
+          <li>Enable Incoming Webhooks</li>
+          <li>Add webhook to workspace and select channel</li>
+          <li>Copy the webhook URL</li>
+        </ol>
+
+        <h3>Discord</h3>
+        <ol>
+          <li>Go to Server Settings → Integrations</li>
+          <li>Click "Webhooks" → "New Webhook"</li>
+          <li>Choose a channel and customize name</li>
+          <li>Click "Copy Webhook URL"</li>
+        </ol>
+
+        <h3>Other Services</h3>
+        <p>Most messaging platforms support webhooks. Check your platform's documentation for "incoming webhooks" or "integrations".</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="onboarding.js"></script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - Accountability Tracker</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚙️ Settings</h1>
+      <p>Configure your accountability tracking preferences</p>
+    </header>
+
+    <div class="content">
+      <form id="settingsForm">
+        <!-- Tracking Settings -->
+        <section class="section">
+          <h2>📊 Tracking Settings</h2>
+
+          <div class="form-group">
+            <label for="threshold">Daily Visit Threshold</label>
+            <input type="number" id="threshold" min="0" max="50" value="2" required>
+            <small>Number of free visits allowed per day</small>
+          </div>
+
+          <div class="form-group">
+            <label for="penaltyAmount">Penalty Amount</label>
+            <div class="input-group">
+              <input type="number" id="penaltyAmount" min="1" max="1000" value="50" required>
+              <select id="currency">
+                <option value="PLN">PLN</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+              </select>
+            </div>
+            <small>Amount charged per excess visit</small>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="trackingEnabled" checked>
+              <span>Enable tracking</span>
+            </label>
+            <small>Temporarily disable visit tracking without losing data</small>
+          </div>
+        </section>
+
+        <!-- Accountability Partner Settings -->
+        <section class="section">
+          <h2>👥 Accountability Partner</h2>
+
+          <div class="form-group">
+            <label for="partnerName">Partner Name</label>
+            <input type="text" id="partnerName" placeholder="e.g., John Doe">
+            <small>Name of your accountability partner</small>
+          </div>
+
+          <div class="form-group">
+            <label for="notificationMethod">Notification Method</label>
+            <select id="notificationMethod">
+              <option value="webhook">Webhook (Recommended)</option>
+              <option value="email">Email (Not yet implemented)</option>
+            </select>
+            <small>How to notify your accountability partner</small>
+          </div>
+
+          <div class="form-group" id="webhookGroup">
+            <label for="webhookUrl">Webhook URL</label>
+            <input type="url" id="webhookUrl" placeholder="https://hooks.slack.com/...">
+            <small>
+              Webhook URL for notifications (supports Slack, Discord, etc.)
+              <a href="#" id="webhookHelp" class="help-link">Need help?</a>
+            </small>
+          </div>
+
+          <div class="form-group" id="emailGroup" style="display: none;">
+            <label for="partnerEmail">Partner Email</label>
+            <input type="email" id="partnerEmail" placeholder="partner@example.com">
+            <small>Email address of your accountability partner</small>
+          </div>
+
+          <div class="test-notification">
+            <button type="button" class="btn btn-secondary" id="testNotification">
+              📤 Send Test Notification
+            </button>
+          </div>
+        </section>
+
+        <!-- Data Management -->
+        <section class="section">
+          <h2>💾 Data Management</h2>
+
+          <div class="stats-summary" id="statsSummary">
+            <div class="summary-item">
+              <span class="summary-label">Total Days Tracked:</span>
+              <span class="summary-value" id="totalDays">0</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Total Visits:</span>
+              <span class="summary-value" id="totalVisits">0</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Total Amount Owed:</span>
+              <span class="summary-value" id="totalOwed">0 PLN</span>
+            </div>
+          </div>
+
+          <div class="data-actions">
+            <button type="button" class="btn btn-secondary" id="exportData">
+              📥 Export Data
+            </button>
+            <button type="button" class="btn btn-danger" id="clearData">
+              🗑️ Clear All Data
+            </button>
+          </div>
+        </section>
+
+        <!-- Save Button -->
+        <div class="save-section">
+          <button type="submit" class="btn btn-primary">💾 Save Settings</button>
+        </div>
+      </form>
+    </div>
+
+    <footer>
+      <p>Gmail & LinkedIn Accountability Tracker v1.0.0</p>
+    </footer>
+  </div>
+
+  <!-- Webhook Help Modal -->
+  <div id="webhookModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Setting Up Webhooks</h2>
+
+      <div class="webhook-guide">
+        <h3>Slack</h3>
+        <ol>
+          <li>Go to your Slack workspace settings</li>
+          <li>Navigate to Apps → Incoming Webhooks</li>
+          <li>Click "Add to Slack"</li>
+          <li>Choose a channel and copy the webhook URL</li>
+        </ol>
+
+        <h3>Discord</h3>
+        <ol>
+          <li>Go to Server Settings → Integrations</li>
+          <li>Click "Create Webhook"</li>
+          <li>Choose a channel and copy the webhook URL</li>
+        </ol>
+
+        <h3>Custom Webhook</h3>
+        <p>Any webhook that accepts POST requests with JSON body will work. The payload format is:</p>
+        <pre>{
+  "text": "Alert message",
+  "date": "2025-11-03",
+  "time": "14:30:00",
+  "site": "Gmail",
+  "visitNumber": 3,
+  "excessVisits": 1,
+  "amountOwed": 50,
+  "currency": "PLN"
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <script src="settings.js"></script>
+</body>
+</html>

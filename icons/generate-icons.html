@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Icon Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f0f0f0;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #667eea;
+    }
+    .icons {
+      display: flex;
+      gap: 20px;
+      margin: 30px 0;
+      flex-wrap: wrap;
+    }
+    .icon-item {
+      text-align: center;
+    }
+    canvas {
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 20px;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    .note {
+      background: #fff9e6;
+      padding: 15px;
+      border-left: 4px solid #ffc107;
+      margin-top: 20px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📊 Accountability Tracker - Icon Generator</h1>
+    <p>This tool generates placeholder icons for the Chrome extension. Click the button below to generate and download all required icon sizes.</p>
+
+    <div class="icons">
+      <div class="icon-item">
+        <canvas id="icon16" width="16" height="16"></canvas>
+        <p>16x16</p>
+      </div>
+      <div class="icon-item">
+        <canvas id="icon32" width="32" height="32"></canvas>
+        <p>32x32</p>
+      </div>
+      <div class="icon-item">
+        <canvas id="icon48" width="48" height="48"></canvas>
+        <p>48x48</p>
+      </div>
+      <div class="icon-item">
+        <canvas id="icon128" width="128" height="128"></canvas>
+        <p>128x128</p>
+      </div>
+    </div>
+
+    <button onclick="generateIcons()">Generate & Download Icons</button>
+
+    <div class="note">
+      <strong>Note:</strong> These are simple placeholder icons. For a production extension, consider creating custom icons using a design tool like Figma, Sketch, or Adobe Illustrator.
+    </div>
+  </div>
+
+  <script>
+    function drawIcon(canvas, size) {
+      const ctx = canvas.getContext('2d');
+
+      // Create gradient background
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#667eea');
+      gradient.addColorStop(1, '#764ba2');
+
+      // Fill background
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+
+      // Draw chart icon
+      ctx.fillStyle = 'white';
+
+      if (size >= 48) {
+        // Draw bar chart for larger icons
+        const barWidth = size * 0.15;
+        const gap = size * 0.05;
+        const maxHeight = size * 0.6;
+
+        // Bar 1 (short)
+        ctx.fillRect(
+          size * 0.15,
+          size * 0.7,
+          barWidth,
+          maxHeight * 0.5
+        );
+
+        // Bar 2 (medium)
+        ctx.fillRect(
+          size * 0.15 + barWidth + gap,
+          size * 0.5,
+          barWidth,
+          maxHeight * 0.7
+        );
+
+        // Bar 3 (tall)
+        ctx.fillRect(
+          size * 0.15 + (barWidth + gap) * 2,
+          size * 0.3,
+          barWidth,
+          maxHeight
+        );
+      } else {
+        // Simplified icon for small sizes
+        ctx.fillRect(size * 0.2, size * 0.4, size * 0.6, size * 0.4);
+      }
+    }
+
+    function generateIcons() {
+      const sizes = [16, 32, 48, 128];
+
+      sizes.forEach(size => {
+        const canvas = document.getElementById(`icon${size}`);
+        drawIcon(canvas, size);
+
+        // Download icon
+        canvas.toBlob(blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `icon${size}.png`;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+      });
+
+      alert('Icons generated and downloaded! Move them to the icons folder.');
+    }
+
+    // Draw icons on page load
+    window.onload = function() {
+      [16, 32, 48, 128].forEach(size => {
+        const canvas = document.getElementById(`icon${size}`);
+        drawIcon(canvas, size);
+      });
+    };
+  </script>
+</body>
+</html>

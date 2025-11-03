@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accountability Tracker</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📊 Accountability Tracker</h1>
+      <p class="date" id="currentDate">Loading...</p>
+    </header>
+
+    <div class="stats-section">
+      <h2>Today's Visits</h2>
+
+      <div class="stat-card">
+        <div class="stat-icon">📧</div>
+        <div class="stat-info">
+          <div class="stat-label">Gmail</div>
+          <div class="stat-value" id="gmailCount">0</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">💼</div>
+        <div class="stat-info">
+          <div class="stat-label">LinkedIn</div>
+          <div class="stat-value" id="linkedinCount">0</div>
+        </div>
+      </div>
+
+      <div class="stat-card total">
+        <div class="stat-icon">📈</div>
+        <div class="stat-info">
+          <div class="stat-label">Total Visits</div>
+          <div class="stat-value" id="totalCount">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="threshold-section">
+      <div class="threshold-info">
+        <span>Daily Threshold:</span>
+        <strong id="threshold">2</strong> visits
+      </div>
+      <div class="status-indicator" id="statusIndicator">
+        <span class="status-dot"></span>
+        <span id="statusText">Within limit</span>
+      </div>
+    </div>
+
+    <div class="amount-section">
+      <div class="amount-card" id="amountCard">
+        <div class="amount-label">Amount Owed</div>
+        <div class="amount-value" id="amountOwed">0 PLN</div>
+        <div class="amount-detail" id="amountDetail">No excess visits</div>
+      </div>
+    </div>
+
+    <div class="partner-section" id="partnerSection">
+      <div class="partner-info">
+        <span class="partner-label">Accountability Partner:</span>
+        <span class="partner-name" id="partnerName">Not set</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" id="viewHistoryBtn">📜 History</button>
+      <button class="btn btn-secondary" id="settingsBtn">⚙️ Settings</button>
+    </div>
+
+    <div class="footer">
+      <button class="btn-link" id="resetBtn">Reset Today</button>
+      <div class="tracking-toggle">
+        <label class="switch">
+          <input type="checkbox" id="trackingToggle" checked>
+          <span class="slider"></span>
+        </label>
+        <span class="toggle-label">Tracking</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
