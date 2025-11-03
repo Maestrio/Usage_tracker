@@ -50,7 +50,12 @@ async function initializeStorage() {
         webhookUrl: '',
         partnerEmail: '',
         partnerName: '',
-        trackingEnabled: true
+        trackingEnabled: true,
+        // EmailJS configuration
+        emailJsServiceId: '',
+        emailJsTemplateId: '',
+        emailJsPublicKey: '',
+        fromEmail: ''
       }
     });
   }
@@ -142,6 +147,65 @@ async function recordVisit(site) {
   });
 }
 
+// Send email notification using EmailJS
+async function sendEmailNotification(message, settings) {
+  if (!settings.emailJsServiceId || !settings.emailJsTemplateId || !settings.emailJsPublicKey) {
+    console.error('EmailJS not configured');
+    return false;
+  }
+
+  if (!settings.partnerEmail) {
+    console.error('Partner email not configured');
+    return false;
+  }
+
+  const emailParams = {
+    to_email: settings.partnerEmail,
+    to_name: settings.partnerName || 'Accountability Partner',
+    from_email: settings.fromEmail || 'noreply@accountability.tracker',
+    date: message.date,
+    time: message.time,
+    site: message.site,
+    visit_number: message.visitNumber,
+    excess_visits: message.excessVisits,
+    amount_owed: message.amountOwed,
+    currency: message.currency,
+    message: `🚨 Accountability Alert!\n\n` +
+             `Date: ${message.date}\n` +
+             `Time: ${message.time}\n` +
+             `Site: ${message.site}\n` +
+             `Visit #${message.visitNumber} (${message.excessVisits} over limit)\n` +
+             `Amount owed: ${message.amountOwed} ${message.currency}\n\n` +
+             `Keep up the accountability! 💪`
+  };
+
+  try {
+    const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        service_id: settings.emailJsServiceId,
+        template_id: settings.emailJsTemplateId,
+        user_id: settings.emailJsPublicKey,
+        template_params: emailParams
+      })
+    });
+
+    if (response.ok) {
+      console.log('Email notification sent successfully');
+      return true;
+    } else {
+      console.error('Failed to send email:', response.status, response.statusText);
+      return false;
+    }
+  } catch (error) {
+    console.error('Failed to send email notification:', error);
+    return false;
+  }
+}
+
 // Send notification to accountability partner
 async function sendAccountabilityNotification(site, stats, settings) {
   const siteName = site === 'gmail' ? 'Gmail' : 'LinkedIn';
@@ -158,6 +222,7 @@ async function sendAccountabilityNotification(site, stats, settings) {
     currency: settings.currency
   };
 
+  // Send notification based on method
   if (settings.notificationMethod === 'webhook' && settings.webhookUrl) {
     try {
       await fetch(settings.webhookUrl, {
@@ -179,13 +244,16 @@ async function sendAccountabilityNotification(site, stats, settings) {
     } catch (error) {
       console.error('Failed to send webhook notification:', error);
     }
+  } else if (settings.notificationMethod === 'email') {
+    await sendEmailNotification(message, settings);
   }
 
   // Store notification in history
   const notificationHistory = (await chrome.storage.local.get('notificationHistory')).notificationHistory || [];
   notificationHistory.push({
     ...message,
-    timestamp: Date.now()
+    timestamp: Date.now(),
+    method: settings.notificationMethod
   });
 
   // Keep only last 30 notifications

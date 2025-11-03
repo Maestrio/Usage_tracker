@@ -12,7 +12,11 @@ async function loadSettings() {
       webhookUrl: '',
       partnerEmail: '',
       partnerName: '',
-      trackingEnabled: true
+      trackingEnabled: true,
+      emailJsServiceId: '',
+      emailJsTemplateId: '',
+      emailJsPublicKey: '',
+      fromEmail: ''
     };
 
     // Populate form fields
@@ -24,6 +28,12 @@ async function loadSettings() {
     document.getElementById('notificationMethod').value = settings.notificationMethod;
     document.getElementById('webhookUrl').value = settings.webhookUrl || '';
     document.getElementById('partnerEmail').value = settings.partnerEmail || '';
+
+    // Populate EmailJS fields
+    document.getElementById('emailJsServiceId').value = settings.emailJsServiceId || '';
+    document.getElementById('emailJsTemplateId').value = settings.emailJsTemplateId || '';
+    document.getElementById('emailJsPublicKey').value = settings.emailJsPublicKey || '';
+    document.getElementById('fromEmail').value = settings.fromEmail || '';
 
     // Show/hide notification method fields
     toggleNotificationFields(settings.notificationMethod);
@@ -64,13 +74,16 @@ function loadStatsSummary(history, todayStats, settings) {
 function toggleNotificationFields(method) {
   const webhookGroup = document.getElementById('webhookGroup');
   const emailGroup = document.getElementById('emailGroup');
+  const emailJsGroup = document.getElementById('emailJsGroup');
 
   if (method === 'webhook') {
     webhookGroup.style.display = 'block';
     emailGroup.style.display = 'none';
-  } else {
+    emailJsGroup.style.display = 'none';
+  } else if (method === 'email') {
     webhookGroup.style.display = 'none';
     emailGroup.style.display = 'block';
+    emailJsGroup.style.display = 'block';
   }
 }
 
@@ -91,7 +104,11 @@ document.getElementById('settingsForm').addEventListener('submit', async (e) => 
     partnerName: document.getElementById('partnerName').value,
     notificationMethod: document.getElementById('notificationMethod').value,
     webhookUrl: document.getElementById('webhookUrl').value,
-    partnerEmail: document.getElementById('partnerEmail').value
+    partnerEmail: document.getElementById('partnerEmail').value,
+    emailJsServiceId: document.getElementById('emailJsServiceId').value,
+    emailJsTemplateId: document.getElementById('emailJsTemplateId').value,
+    emailJsPublicKey: document.getElementById('emailJsPublicKey').value,
+    fromEmail: document.getElementById('fromEmail').value
   };
 
   // Validate
@@ -100,9 +117,19 @@ document.getElementById('settingsForm').addEventListener('submit', async (e) => 
     return;
   }
 
-  if (settings.notificationMethod === 'email' && settings.partnerEmail && !isValidEmail(settings.partnerEmail)) {
-    alert('Please enter a valid email address');
-    return;
+  if (settings.notificationMethod === 'email') {
+    if (!settings.partnerEmail) {
+      alert('Please enter your accountability partner\'s email address');
+      return;
+    }
+    if (!isValidEmail(settings.partnerEmail)) {
+      alert('Please enter a valid email address');
+      return;
+    }
+    if (!settings.emailJsServiceId || !settings.emailJsTemplateId || !settings.emailJsPublicKey) {
+      alert('Please enter all EmailJS configuration fields (Service ID, Template ID, and Public Key)');
+      return;
+    }
   }
 
   try {
@@ -124,56 +151,110 @@ document.getElementById('testNotification').addEventListener('click', async () =
     webhookUrl: document.getElementById('webhookUrl').value,
     partnerEmail: document.getElementById('partnerEmail').value,
     partnerName: document.getElementById('partnerName').value,
-    currency: document.getElementById('currency').value
+    currency: document.getElementById('currency').value,
+    emailJsServiceId: document.getElementById('emailJsServiceId').value,
+    emailJsTemplateId: document.getElementById('emailJsTemplateId').value,
+    emailJsPublicKey: document.getElementById('emailJsPublicKey').value,
+    fromEmail: document.getElementById('fromEmail').value
   };
 
-  if (settings.notificationMethod === 'webhook' && !settings.webhookUrl) {
-    alert('Please enter a webhook URL first');
-    return;
-  }
-
-  if (settings.notificationMethod === 'webhook' && !isValidUrl(settings.webhookUrl)) {
-    alert('Please enter a valid webhook URL');
-    return;
+  if (settings.notificationMethod === 'webhook') {
+    if (!settings.webhookUrl) {
+      alert('Please enter a webhook URL first');
+      return;
+    }
+    if (!isValidUrl(settings.webhookUrl)) {
+      alert('Please enter a valid webhook URL');
+      return;
+    }
   }
 
   if (settings.notificationMethod === 'email') {
-    alert('Email notifications are not yet implemented. Please use webhooks instead.');
-    return;
+    if (!settings.partnerEmail) {
+      alert('Please enter your accountability partner\'s email address');
+      return;
+    }
+    if (!isValidEmail(settings.partnerEmail)) {
+      alert('Please enter a valid email address');
+      return;
+    }
+    if (!settings.emailJsServiceId || !settings.emailJsTemplateId || !settings.emailJsPublicKey) {
+      alert('Please enter all EmailJS configuration fields before testing');
+      return;
+    }
   }
 
   try {
-    const testMessage = {
-      text: `🧪 Test Notification\n\n` +
-            `This is a test notification from Gmail & LinkedIn Accountability Tracker.\n` +
-            `If you receive this, your webhook is configured correctly!\n\n` +
-            `Accountability Partner: ${settings.partnerName || 'Not set'}\n` +
-            `Currency: ${settings.currency}`,
-      date: new Date().toLocaleDateString('en-CA'),
-      time: new Date().toLocaleTimeString('pl-PL'),
-      site: 'Test',
-      visitNumber: 3,
-      excessVisits: 1,
-      amountOwed: 50,
-      currency: settings.currency
-    };
+    const messageText = `🧪 Test Notification\n\n` +
+          `This is a test notification from Gmail & LinkedIn Accountability Tracker.\n` +
+          `If you receive this, your ${settings.notificationMethod} is configured correctly!\n\n` +
+          `Accountability Partner: ${settings.partnerName || 'Not set'}\n` +
+          `Currency: ${settings.currency}`;
 
-    const response = await fetch(settings.webhookUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(testMessage)
-    });
+    if (settings.notificationMethod === 'webhook') {
+      const testMessage = {
+        text: messageText,
+        date: new Date().toLocaleDateString('en-CA'),
+        time: new Date().toLocaleTimeString('pl-PL'),
+        site: 'Test',
+        visitNumber: 3,
+        excessVisits: 1,
+        amountOwed: 50,
+        currency: settings.currency
+      };
 
-    if (response.ok) {
-      showSuccessMessage('Test notification sent successfully! Check your webhook destination.');
-    } else {
-      alert(`Failed to send test notification. Status: ${response.status}`);
+      const response = await fetch(settings.webhookUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(testMessage)
+      });
+
+      if (response.ok) {
+        showSuccessMessage('Test webhook notification sent successfully! Check your webhook destination.');
+      } else {
+        alert(`Failed to send test notification. Status: ${response.status}`);
+      }
+    } else if (settings.notificationMethod === 'email') {
+      // Send test email using EmailJS
+      const emailParams = {
+        to_email: settings.partnerEmail,
+        to_name: settings.partnerName || 'Accountability Partner',
+        from_email: settings.fromEmail || 'noreply@accountability.tracker',
+        date: new Date().toLocaleDateString('en-CA'),
+        time: new Date().toLocaleTimeString('pl-PL'),
+        site: 'Test',
+        visit_number: 3,
+        excess_visits: 1,
+        amount_owed: 50,
+        currency: settings.currency,
+        message: messageText
+      };
+
+      const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          service_id: settings.emailJsServiceId,
+          template_id: settings.emailJsTemplateId,
+          user_id: settings.emailJsPublicKey,
+          template_params: emailParams
+        })
+      });
+
+      if (response.ok) {
+        showSuccessMessage('Test email sent successfully! Check your accountability partner\'s inbox.');
+      } else {
+        const errorText = await response.text();
+        alert(`Failed to send test email. Status: ${response.status}\nError: ${errorText}\n\nPlease check your EmailJS configuration.`);
+      }
     }
   } catch (error) {
     console.error('Error sending test notification:', error);
-    alert('Failed to send test notification. Please check your webhook URL.');
+    alert(`Failed to send test notification: ${error.message}\n\nPlease check your configuration.`);
   }
 });
 
@@ -240,20 +321,39 @@ document.getElementById('clearData').addEventListener('click', async () => {
 // Webhook help modal
 const webhookModal = document.getElementById('webhookModal');
 const webhookHelpLink = document.getElementById('webhookHelp');
-const closeModal = document.getElementsByClassName('close')[0];
 
 webhookHelpLink.addEventListener('click', (e) => {
   e.preventDefault();
   webhookModal.style.display = 'block';
 });
 
-closeModal.addEventListener('click', () => {
-  webhookModal.style.display = 'none';
+// EmailJS help modal
+const emailJsModal = document.getElementById('emailJsModal');
+const emailJsHelpLink = document.getElementById('emailJsHelp');
+
+emailJsHelpLink.addEventListener('click', (e) => {
+  e.preventDefault();
+  emailJsModal.style.display = 'block';
 });
 
+// Close modals
+const closeButtons = document.getElementsByClassName('close');
+Array.from(closeButtons).forEach(closeBtn => {
+  closeBtn.addEventListener('click', () => {
+    const modalId = closeBtn.getAttribute('data-modal');
+    if (modalId) {
+      document.getElementById(modalId).style.display = 'none';
+    }
+  });
+});
+
+// Close modal when clicking outside
 window.addEventListener('click', (e) => {
   if (e.target === webhookModal) {
     webhookModal.style.display = 'none';
+  }
+  if (e.target === emailJsModal) {
+    emailJsModal.style.display = 'none';
   }
 });
 

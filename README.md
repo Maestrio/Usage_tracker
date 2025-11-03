@@ -12,7 +12,9 @@ A Chrome extension that helps you stay accountable for your Gmail and LinkedIn u
 
 ### Accountability Features
 - **Partner Notifications**: Automatically notify your accountability partner when you exceed limits
-- **Webhook Support**: Send notifications via Slack, Discord, or any webhook-compatible service
+- **Multiple Notification Methods**:
+  - **Webhooks**: Slack, Discord, or any webhook-compatible service
+  - **Email**: Direct email notifications via EmailJS (free, 200 emails/month)
 - **Detailed Alerts**: Include date, time, site visited, and amount owed in notifications
 
 ### User Interface
@@ -81,24 +83,28 @@ A Chrome extension that helps you stay accountable for your Gmail and LinkedIn u
 4. **Start Tracking!**
    - Complete onboarding and start building better habits
 
-### Setting Up Webhooks
+### Setting Up Notifications
 
-#### Slack
+You can choose between webhooks (instant messaging) or email notifications.
+
+#### Option 1: Webhooks (Instant - Recommended for Teams)
+
+**Slack:**
 1. Go to https://api.slack.com/messaging/webhooks
 2. Click "Create your Slack app"
 3. Enable "Incoming Webhooks"
 4. Add webhook to workspace and select channel
 5. Copy the webhook URL and paste in extension settings
 
-#### Discord
+**Discord:**
 1. Open your Discord server
 2. Go to Server Settings → Integrations
 3. Click "Webhooks" → "New Webhook"
 4. Choose a channel and customize name/avatar
 5. Click "Copy Webhook URL" and paste in extension settings
 
-#### Other Services
-Most messaging platforms support incoming webhooks. Check your platform's documentation for setup instructions.
+**Other Services:**
+Most messaging platforms support incoming webhooks. Check your platform's documentation.
 
 **Webhook Payload Format:**
 ```json
@@ -113,6 +119,27 @@ Most messaging platforms support incoming webhooks. Check your platform's docume
   "currency": "PLN"
 }
 ```
+
+#### Option 2: Email Notifications (via EmailJS)
+
+EmailJS is a free service that sends emails directly from your browser. **Perfect for individual accountability partners!**
+
+**Quick Setup (5-10 minutes):**
+1. Create free account at [emailjs.com](https://www.emailjs.com)
+2. Connect your email service (Gmail, Outlook, etc.)
+3. Create an email template with alert details
+4. Copy Service ID, Template ID, and Public Key
+5. Paste IDs into extension settings
+6. Test and start receiving email alerts!
+
+**Benefits:**
+- ✅ Free tier: 200 emails/month
+- ✅ No backend server needed
+- ✅ Direct to inbox
+- ✅ Customizable HTML templates
+- ✅ Mobile notifications via email app
+
+**📖 Full Email Setup Guide:** See [EMAILJS_SETUP.md](EMAILJS_SETUP.md) for complete step-by-step instructions with screenshots and templates.
 
 ## 📖 Usage
 

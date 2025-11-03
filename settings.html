@@ -61,8 +61,8 @@
           <div class="form-group">
             <label for="notificationMethod">Notification Method</label>
             <select id="notificationMethod">
-              <option value="webhook">Webhook (Recommended)</option>
-              <option value="email">Email (Not yet implemented)</option>
+              <option value="webhook">Webhook (Slack, Discord, etc.)</option>
+              <option value="email">Email (via EmailJS)</option>
             </select>
             <small>How to notify your accountability partner</small>
           </div>
@@ -77,9 +77,38 @@
           </div>
 
           <div class="form-group" id="emailGroup" style="display: none;">
-            <label for="partnerEmail">Partner Email</label>
+            <label for="partnerEmail">Partner Email Address</label>
             <input type="email" id="partnerEmail" placeholder="partner@example.com">
             <small>Email address of your accountability partner</small>
+          </div>
+
+          <div id="emailJsGroup" style="display: none;">
+            <div class="form-group">
+              <label for="emailJsServiceId">EmailJS Service ID</label>
+              <input type="text" id="emailJsServiceId" placeholder="service_xxxxxxx">
+              <small>
+                Your EmailJS service ID
+                <a href="#" id="emailJsHelp" class="help-link">How to get these?</a>
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label for="emailJsTemplateId">EmailJS Template ID</label>
+              <input type="text" id="emailJsTemplateId" placeholder="template_xxxxxxx">
+              <small>Your EmailJS template ID</small>
+            </div>
+
+            <div class="form-group">
+              <label for="emailJsPublicKey">EmailJS Public Key</label>
+              <input type="text" id="emailJsPublicKey" placeholder="Your public key">
+              <small>Your EmailJS public key (found in Account settings)</small>
+            </div>
+
+            <div class="form-group">
+              <label for="fromEmail">From Email (Optional)</label>
+              <input type="email" id="fromEmail" placeholder="your-email@example.com">
+              <small>Your email address (optional, for reply-to)</small>
+            </div>
           </div>
 
           <div class="test-notification">
@@ -133,7 +162,7 @@
   <!-- Webhook Help Modal -->
   <div id="webhookModal" class="modal">
     <div class="modal-content">
-      <span class="close">&times;</span>
+      <span class="close" data-modal="webhookModal">&times;</span>
       <h2>Setting Up Webhooks</h2>
 
       <div class="webhook-guide">
@@ -164,6 +193,71 @@
   "amountOwed": 50,
   "currency": "PLN"
 }</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- EmailJS Help Modal -->
+  <div id="emailJsModal" class="modal">
+    <div class="modal-content">
+      <span class="close" data-modal="emailJsModal">&times;</span>
+      <h2>Setting Up EmailJS</h2>
+
+      <div class="webhook-guide">
+        <p>EmailJS is a free service that lets you send emails directly from your browser without a backend server.</p>
+
+        <h3>Step 1: Create EmailJS Account</h3>
+        <ol>
+          <li>Go to <a href="https://www.emailjs.com/" target="_blank">https://www.emailjs.com/</a></li>
+          <li>Click "Sign Up" and create a free account</li>
+          <li>Free plan includes 200 emails/month</li>
+        </ol>
+
+        <h3>Step 2: Add Email Service</h3>
+        <ol>
+          <li>Go to Email Services in your dashboard</li>
+          <li>Click "Add New Service"</li>
+          <li>Choose your email provider (Gmail, Outlook, etc.)</li>
+          <li>Connect your email account</li>
+          <li>Copy the <strong>Service ID</strong> (e.g., service_xxxxxxx)</li>
+        </ol>
+
+        <h3>Step 3: Create Email Template</h3>
+        <ol>
+          <li>Go to Email Templates</li>
+          <li>Click "Create New Template"</li>
+          <li>Use these template variables:
+            <ul>
+              <li><code>{{to_email}}</code> - Recipient email</li>
+              <li><code>{{to_name}}</code> - Recipient name</li>
+              <li><code>{{message}}</code> - Full alert message</li>
+              <li><code>{{date}}</code>, <code>{{time}}</code>, <code>{{site}}</code></li>
+              <li><code>{{visit_number}}</code>, <code>{{excess_visits}}</code></li>
+              <li><code>{{amount_owed}}</code>, <code>{{currency}}</code></li>
+            </ul>
+          </li>
+          <li>Example template subject: <code>🚨 Accountability Alert - {{site}} Visit</code></li>
+          <li>Example template body: <code>{{message}}</code></li>
+          <li>Save and copy the <strong>Template ID</strong> (e.g., template_xxxxxxx)</li>
+        </ol>
+
+        <h3>Step 4: Get Public Key</h3>
+        <ol>
+          <li>Go to Account → General</li>
+          <li>Find your <strong>Public Key</strong></li>
+          <li>Copy it (it's a long string)</li>
+        </ol>
+
+        <h3>Step 5: Enter Configuration</h3>
+        <ol>
+          <li>Paste Service ID, Template ID, and Public Key in the fields above</li>
+          <li>Enter your accountability partner's email</li>
+          <li>Click "Send Test Notification" to verify it works</li>
+        </ol>
+
+        <div style="background: #e7f3ff; padding: 15px; border-radius: 8px; margin-top: 20px;">
+          <strong>💡 Pro Tip:</strong> Keep your EmailJS dashboard open to monitor email delivery and troubleshoot any issues.
+        </div>
       </div>
     </div>
   </div>
