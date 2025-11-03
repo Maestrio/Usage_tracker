@@ -40,6 +40,7 @@ function getPolandTimeString() {
 async function initializeStorage() {
   const data = await chrome.storage.local.get(['settings', 'isOnboarded']);
 
+  // Only initialize if nothing exists (first time install)
   if (!data.settings) {
     await chrome.storage.local.set({
       settings: {
@@ -56,12 +57,14 @@ async function initializeStorage() {
         emailJsTemplateId: '',
         emailJsPublicKey: '',
         fromEmail: ''
-      }
+      },
+      isOnboarded: false // Will be set to true when onboarding completes
     });
   }
 
-  // Show onboarding if not completed
-  if (!data.isOnboarded) {
+  // Show onboarding ONLY if explicitly not onboarded (not undefined)
+  // This prevents opening onboarding on every service worker reload
+  if (data.isOnboarded === false) {
     chrome.tabs.create({ url: 'onboarding.html' });
   }
 }
@@ -109,9 +112,17 @@ async function getTodayData() {
 
 // Update stats when a tracked site is visited
 async function recordVisit(site) {
+  console.log('Recording visit to:', site);
+
   const settings = (await chrome.storage.local.get('settings')).settings;
 
+  if (!settings) {
+    console.error('Settings not found, cannot record visit');
+    return;
+  }
+
   if (!settings.trackingEnabled) {
+    console.log('Tracking is disabled');
     return;
   }
 
@@ -122,11 +133,14 @@ async function recordVisit(site) {
   stats[site]++;
   stats.total++;
 
+  console.log('Updated stats:', stats);
+
   // Calculate amount owed
   if (stats.total > settings.threshold) {
     const excessVisits = stats.total - settings.threshold;
     stats.amountOwed = excessVisits * settings.penaltyAmount;
 
+    console.log('Over threshold! Sending notification...');
     // Send notification to accountability partner
     await sendAccountabilityNotification(site, stats, settings);
   }
@@ -294,9 +308,12 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 
 // Track tab updates and navigation
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+  // Only track when page is fully loaded
   if (changeInfo.status === 'complete' && tab.url) {
+    console.log('Tab updated:', tab.url);
     const site = isTrackedSite(tab.url);
     if (site) {
+      console.log('Tracked site detected:', site);
       await recordVisit(site);
     }
   }
@@ -305,8 +322,10 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
 // Track new tabs created with tracked URLs
 chrome.tabs.onCreated.addListener(async (tab) => {
   if (tab.url) {
+    console.log('New tab created:', tab.url);
     const site = isTrackedSite(tab.url);
     if (site) {
+      console.log('Tracked site detected in new tab:', site);
       await recordVisit(site);
     }
   }
@@ -314,20 +333,28 @@ chrome.tabs.onCreated.addListener(async (tab) => {
 
 // Initialize on install
 chrome.runtime.onInstalled.addListener(async (details) => {
+  console.log('Extension installed/updated:', details.reason);
   if (details.reason === 'install') {
     await initializeStorage();
     await setupMidnightAlarm();
   } else if (details.reason === 'update') {
     await setupMidnightAlarm();
+    // Ensure isOnboarded is set for existing users
+    const data = await chrome.storage.local.get('isOnboarded');
+    if (data.isOnboarded === undefined) {
+      await chrome.storage.local.set({ isOnboarded: true });
+    }
   }
 });
 
 // Initialize on startup
 chrome.runtime.onStartup.addListener(async () => {
+  console.log('Extension starting up');
   await getTodayData(); // Check if date changed
   await setupMidnightAlarm();
 });
 
-// Initialize immediately
-initializeStorage();
+// Initialize on service worker startup (but don't show onboarding)
+// Only set up alarms, don't call initializeStorage to avoid repeated onboarding
 setupMidnightAlarm();
+console.log('Background service worker loaded');
